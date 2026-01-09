@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}{{ TYPE_LABELS[post_type] }} - International Student Hub{% endblock %}
+
+{% block content %}
+<div class="posts-list-page">
+    <div class="page-header">
+        <h1>{{ TYPE_LABELS[post_type] }}</h1>
+        {% if current_user %}
+        <a href="{{ url_for('post_create', type=post_type) }}" class="btn btn-primary">Write</a>
+        {% endif %}
+    </div>
+
+    {% if post_type == 'gathering' %}
+    <div class="theme-filter">
+        <a href="{{ url_for('post_list', type='gathering') }}"
+           class="theme-chip {% if not current_theme %}active{% endif %}">All</a>
+        {% for tag in THEME_TAGS %}
+        <a href="{{ url_for('post_list', type='gathering', theme=tag) }}"
+           class="theme-chip {% if current_theme == tag %}active{% endif %}">{{ tag.replace('_', ' ') }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if post_type in ['academic', 'lecture_review', 'free'] %}
+    <div class="policy-banner">
+        <strong>Notice:</strong> Sharing exam questions, scans, or PDFs is strictly prohibited.
+        Only tips, reviews, and general advice are allowed.
+    </div>
+    {% endif %}
+
+    <div class="posts-list">
+        {% for post in posts %}
+        <article class="post-item">
+            <a href="{{ url_for('post_detail', post_id=post.id) }}" class="post-link">
+                <div class="post-main">
+                    {% if post_type == 'gathering' and post.theme_tag %}
+                    <span class="theme-tag">{{ post.theme_tag.replace('_', ' ') }}</span>
+                    {% endif %}
+                    <h3 class="post-title">{{ post.title }}</h3>
+                    <p class="post-snippet">{{ post.content[:100] }}{% if post.content|length > 100 %}...{% endif %}</p>
+                </div>
+                <div class="post-meta">
+                    <span class="post-author">{{ post.author_nickname_snapshot }}</span>
+                    <span class="post-date">{{ post.created_at[:10] }}</span>
+                    <span class="post-views">{{ post.views_total }} views</span>
+                    <span class="post-comments">{{ post.comments_count }} comments</span>
+                </div>
+            </a>
+        </article>
+        {% else %}
+        <p class="no-posts">No posts yet. Be the first to write!</p>
+        {% endfor %}
+    </div>
+
+    {% if total > per_page %}
+    <div class="pagination">
+        {% if page > 1 %}
+        <a href="{{ url_for('post_list', type=post_type, theme=current_theme, page=page-1) }}"
+           class="btn btn-secondary">&laquo; Previous</a>
+        {% endif %}
+        <span class="page-info">Page {{ page }} of {{ ((total - 1) // per_page) + 1 }}</span>
+        {% if page * per_page < total %}
+        <a href="{{ url_for('post_list', type=post_type, theme=current_theme, page=page+1) }}"
+           class="btn btn-secondary">Next &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

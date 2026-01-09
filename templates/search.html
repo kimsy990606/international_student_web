@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Search: {{ query }} - International Student Hub{% endblock %}
+
+{% block content %}
+<div class="search-page">
+    <div class="search-header">
+        <h1>Search Results</h1>
+        <form action="{{ url_for('search') }}" method="GET" class="search-form">
+            <input type="text" name="q" value="{{ query }}" placeholder="Search all posts..." class="search-input" required>
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+    </div>
+
+    {% if query %}
+    <p class="results-info">
+        Found {{ posts|length }} result{% if posts|length != 1 %}s{% endif %} for "<strong>{{ query }}</strong>"
+    </p>
+    {% endif %}
+
+    <div class="search-results">
+        {% for post in posts %}
+        <article class="search-item">
+            <a href="{{ url_for('post_detail', post_id=post.id) }}" class="search-link">
+                <div class="search-item-header">
+                    <span class="type-label">[{{ TYPE_LABELS[post.type] }}]</span>
+                    <h3 class="search-title">{{ post.title }}</h3>
+                </div>
+                <p class="search-snippet">{{ post.content[:150] }}{% if post.content|length > 150 %}...{% endif %}</p>
+                <div class="search-meta">
+                    <span>{{ post.author_nickname_snapshot }}</span>
+                    <span>{{ post.created_at[:10] }}</span>
+                    <span>{{ post.views_total }} views</span>
+                    <span>{{ post.comments_count }} comments</span>
+                </div>
+            </a>
+        </article>
+        {% else %}
+        {% if query %}
+        <p class="no-results">No posts found matching your search.</p>
+        {% else %}
+        <p class="no-results">Enter a search term to find posts.</p>
+        {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

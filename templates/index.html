@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}International Student Hub - Home{% endblock %}
+
+{% block content %}
+<!-- Carousel Section -->
+<section class="carousel-section">
+    <div class="carousel" id="carousel">
+        {% for post in carousel_posts %}
+        <div class="carousel-item {% if loop.first %}active{% endif %}">
+            <a href="{{ url_for('post_detail', post_id=post.id) }}" class="carousel-link">
+                <span class="carousel-type">[{{ TYPE_LABELS[post.type] }}]</span>
+                <h2 class="carousel-title">{{ post.title }}</h2>
+                <p class="carousel-content">{{ post.content[:120] }}{% if post.content|length > 120 %}...{% endif %}</p>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="carousel-controls">
+        <button class="carousel-btn prev" onclick="prevSlide()">&lt;</button>
+        <div class="carousel-dots">
+            {% for post in carousel_posts %}
+            <span class="dot {% if loop.first %}active{% endif %}" onclick="goToSlide({{ loop.index0 }})"></span>
+            {% endfor %}
+        </div>
+        <button class="carousel-btn next" onclick="nextSlide()">&gt;</button>
+    </div>
+</section>
+
+<!-- Search Section -->
+<section class="search-section">
+    <form action="{{ url_for('search') }}" method="GET" class="search-form">
+        <input type="text" name="q" placeholder="Search all posts..." class="search-input" required>
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+</section>
+
+<!-- Page Cards Section -->
+<section class="cards-section">
+    <h2 class="section-title">Explore Boards</h2>
+    <div class="cards-grid">
+        {% for type_key in ['gathering', 'free', 'lecture_review', 'jobs', 'culture', 'academic'] %}
+        <div class="page-card">
+            <a href="{{ url_for('post_list', type=type_key) }}" class="card-header">
+                <h3>{{ TYPE_LABELS[type_key] }}</h3>
+            </a>
+            <div class="card-body">
+                {% if todays_top[type_key] %}
+                <div class="todays-top">
+                    <span class="top-label">Today's Top</span>
+                    <a href="{{ url_for('post_detail', post_id=todays_top[type_key].id) }}" class="top-title">
+                        {{ todays_top[type_key].title[:30] }}{% if todays_top[type_key].title|length > 30 %}...{% endif %}
+                    </a>
+                    <div class="top-stats">
+                        <span>{{ todays_top[type_key].today_views }} views today</span>
+                        <span>{{ todays_top[type_key].comments_count }} comments</span>
+                    </div>
+                </div>
+                {% else %}
+                <p class="no-posts">No posts yet</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentSlide = 0;
+const slides = document.querySelectorAll('.carousel-item');
+const dots = document.querySelectorAll('.dot');
+const totalSlides = slides.length;
+
+function showSlide(index) {
+    if (index >= totalSlides) index = 0;
+    if (index < 0) index = totalSlides - 1;
+    currentSlide = index;
+
+    slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === index);
+    });
+    dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === index);
+    });
+}
+
+function nextSlide() {
+    showSlide(currentSlide + 1);
+}
+
+function prevSlide() {
+    showSlide(currentSlide - 1);
+}
+
+function goToSlide(index) {
+    showSlide(index);
+}
+
+// Auto-play carousel every 5 seconds
+if (totalSlides > 0) {
+    setInterval(nextSlide, 5000);
+}
+</script>
+{% endblock %}

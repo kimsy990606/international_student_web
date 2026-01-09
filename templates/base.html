@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}International Student Hub{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="nav-logo">ISHub</a>
+            <ul class="nav-menu">
+                <li><a href="{{ url_for('post_list', type='gathering') }}">Gathering</a></li>
+                <li><a href="{{ url_for('post_list', type='free') }}">Free Board</a></li>
+                <li><a href="{{ url_for('post_list', type='lecture_review') }}">Lecture Reviews</a></li>
+                <li><a href="{{ url_for('post_list', type='jobs') }}">Jobs</a></li>
+                <li><a href="{{ url_for('post_list', type='culture') }}">Culture</a></li>
+                <li><a href="{{ url_for('post_list', type='academic') }}">Academic</a></li>
+            </ul>
+            <div class="nav-auth">
+                {% if current_user %}
+                    <span class="nav-nickname">{{ current_user.nickname }}</span>
+                    <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-secondary">Login</a>
+                    <a href="{{ url_for('signup') }}" class="btn btn-primary">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="ad-placeholder">
+                <p>Advertisement Space</p>
+                <small>Contact us for advertising opportunities</small>
+            </div>
+            <div class="footer-links">
+                <span>&copy; 2024 International Student Hub</span>
+                <a href="#">Terms of Service</a>
+                <a href="#">Privacy Policy</a>
+            </div>
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>
